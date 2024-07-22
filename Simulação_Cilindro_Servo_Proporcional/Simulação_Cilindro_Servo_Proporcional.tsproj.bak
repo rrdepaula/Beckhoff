@@ -10,7 +10,7 @@
 		</System>
 		<Plc>
 			<Project GUID="{BB9B3B6D-ED87-416E-92AB-238C35038D6A}" Name="Simulacao_Cilindro_Servo_Proporcional" PrjFilePath="Simulacao_Cilindro_Servo_Proporcional\Simulacao_Cilindro_Servo_Proporcional.plcproj" TmcFilePath="Simulacao_Cilindro_Servo_Proporcional\Simulacao_Cilindro_Servo_Proporcional.tmc" ReloadTmc="true" AmsPort="851" FileArchiveSettings="#x000e" SymbolicMapping="true">
-				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcPath="Simulacao_Cilindro_Servo_Proporcional\Simulacao_Cilindro_Servo_Proporcional.tmc" TmcHash="{2183F774-9B53-D5BB-B788-7D7D11FA5C42}">
+				<Instance Id="#x08502000" TcSmClass="TComPlcObjDef" KeepUnrestoredLinks="2" TmcPath="Simulacao_Cilindro_Servo_Proporcional\Simulacao_Cilindro_Servo_Proporcional.tmc" TmcHash="{5FF96B7E-1D4C-DD92-1788-46D12BF93D36}">
 					<Name>Simulacao_Cilindro_Servo_Proporcional Instance</Name>
 					<CLSID ClassFactory="TcPlc30">{08500001-0000-0000-F000-000000000064}</CLSID>
 					<Contexts>
