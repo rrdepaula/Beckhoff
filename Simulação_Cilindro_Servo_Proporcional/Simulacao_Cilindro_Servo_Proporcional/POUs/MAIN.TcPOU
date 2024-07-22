@@ -32,9 +32,9 @@ WHILE NOT bPosicaoAlcancada DO
         (* Inicialização das variáveis e parâmetros *)
         rPosicaoAtual 		:= 0.0; 	(* Exemplo de valor inicial *)
         rPosicaoDesejada 	:= 0.5; 	(* Exemplo de valor desejado *)
-        fbControlePID.tKP 	:= 10.0; 	(* Exemplo de parâmetros PID *)
-        fbControlePID.tKI 	:= 1.0;
-        fbControlePID.tKD 	:= 0.1;
+        fbControlePID.rKP 	:= 10.0; 	(* Exemplo de parâmetros PID *)
+        fbControlePID.rKI 	:= 1.0;
+        fbControlePID.rKD 	:= 0.1;
         bInit := FALSE;
     END_IF;
 	
@@ -45,21 +45,14 @@ WHILE NOT bPosicaoAlcancada DO
     rErro := rPosicaoDesejada - rPosicaoAtual;
 
     (* Execução do controle PID *)
-	fbControlePID.rControleOutput := fbControlePID(fbControlePID.rSetpoint, 
-												   fbControlePID.rFeedback, 
-												   fbControlePID.rKP := 1.0,
-												   fbControlePID.rKI := 0.1, 
-												   fbControlePID.rKD := 0.01);    
-
-
+	fbControlePID();
 
     (* Simulação da servoválvula *)
-    rVazao := FB_SimulaServoValvula.rSinalControle;  (* Função para simular a servoválvula *)
+    rVazao := fbSimulaServoValvula.rSinalControle;  (* Função para simular a servoválvula *)
 
     (* Simulação do cilindro *)
-    rPosicaoAtual := FB_SimulaCilindro;      (* Função para simular o cilindro *)
-	
-	
+    rPosicaoAtual := fbSimulaCilindro.rFeedbackPosicao;      (* Função para simular o cilindro *)
+		
     (* Verificação da posição alcançada *)
     IF ABS(rErro) < 0.001 THEN (* Exemplo de tolerância *)
         bPosicaoAlcancada := TRUE;
@@ -72,11 +65,9 @@ END_WHILE]]></ST>
       <LineId Id="107" Count="16" />
       <LineId Id="158" Count="0" />
       <LineId Id="125" Count="3" />
-      <LineId Id="210" Count="4" />
-      <LineId Id="209" Count="0" />
-      <LineId Id="208" Count="0" />
+      <LineId Id="214" Count="0" />
       <LineId Id="130" Count="5" />
-      <LineId Id="201" Count="1" />
+      <LineId Id="201" Count="0" />
       <LineId Id="137" Count="4" />
       <LineId Id="31" Count="0" />
     </LineIds>
