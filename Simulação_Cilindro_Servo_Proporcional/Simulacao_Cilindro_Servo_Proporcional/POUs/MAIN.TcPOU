@@ -1,0 +1,84 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="MAIN" Id="{635c7148-5854-4a8a-940b-ba98b1b94e00}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+
+VAR
+	
+	bInit        	 	: BOOL;            (* Flag de inicialização *)
+    bPosicaoAlcancada 	: BOOL;            (* Flag para indicar se a posição desejada foi atingida *)
+    rPosicaoAtual 		: REAL;            (* Posição atual do cilindro [mm] *)
+    rPosicaoDesejada 	: REAL;            (* Posição desejada do cilindro [mm] *)
+    rErro          		: REAL;            (* Erro entre a posição desejada e a atual [m] *)
+    rVazao        		: REAL;            (* Vazão de óleo na servoválvula [m^3/s] *)
+    rSinalControle 		: REAL;            (* Sinal de controle para a servoválvula [V] *)
+
+    fbLerPosicaoAtual    : FB_LerPosicaoAtual;
+	fbControlePID 		 : FB_ControlePID;     (* Instância do Function Block de controle PID *)
+	fbSimulaServoValvula : FB_SimulaServoValvula;
+	fbSimulaCilindro	 : FB_SimulaCilindro;
+	
+	
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+(* Inicialização *)
+bInit := TRUE;
+bPosicaoAlcancada := FALSE;
+
+WHILE NOT bPosicaoAlcancada DO
+	IF bInit THEN
+        (* Inicialização das variáveis e parâmetros *)
+        rPosicaoAtual 		:= 0.0; 	(* Exemplo de valor inicial *)
+        rPosicaoDesejada 	:= 0.5; 	(* Exemplo de valor desejado *)
+        fbControlePID.tKP 	:= 10.0; 	(* Exemplo de parâmetros PID *)
+        fbControlePID.tKI 	:= 1.0;
+        fbControlePID.tKD 	:= 0.1;
+        bInit := FALSE;
+    END_IF;
+	
+	 (* Leitura da posição atual *)
+	rPosicaoAtual := fbSimulaCilindro.rFeedbackPosicao;  (* Função para ler a posição atual do cilindro *)
+	
+    (* Cálculo do erro *)
+    rErro := rPosicaoDesejada - rPosicaoAtual;
+
+    (* Execução do controle PID *)
+	fbControlePID.rControleOutput := fbControlePID(fbControlePID.rSetpoint, 
+												   fbControlePID.rFeedback, 
+												   fbControlePID.rKP := 1.0,
+												   fbControlePID.rKI := 0.1, 
+												   fbControlePID.rKD := 0.01);    
+
+
+
+    (* Simulação da servoválvula *)
+    rVazao := FB_SimulaServoValvula.rSinalControle;  (* Função para simular a servoválvula *)
+
+    (* Simulação do cilindro *)
+    rPosicaoAtual := FB_SimulaCilindro;      (* Função para simular o cilindro *)
+	
+	
+    (* Verificação da posição alcançada *)
+    IF ABS(rErro) < 0.001 THEN (* Exemplo de tolerância *)
+        bPosicaoAlcancada := TRUE;
+    END_IF;
+
+END_WHILE]]></ST>
+    </Implementation>
+    <LineIds Name="MAIN">
+      <LineId Id="160" Count="0" />
+      <LineId Id="107" Count="16" />
+      <LineId Id="158" Count="0" />
+      <LineId Id="125" Count="3" />
+      <LineId Id="210" Count="4" />
+      <LineId Id="209" Count="0" />
+      <LineId Id="208" Count="0" />
+      <LineId Id="130" Count="5" />
+      <LineId Id="201" Count="1" />
+      <LineId Id="137" Count="4" />
+      <LineId Id="31" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

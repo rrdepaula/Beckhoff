@@ -1,0 +1,22 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <GVL Name="GVL" Id="{75c5fbda-98c3-4ecf-94d2-9fe5e50663d2}">
+    <Declaration><![CDATA[{attribute 'qualified_only'}
+VAR_GLOBAL
+	
+	(* MAIN *)
+	rPosicaoInicial		: REAL;
+	rForcaInicial		: REAL;
+	rPressaoTotal		: REAL;
+	rPressaoAInicial	: REAL;
+	rPressaoBInicial	: REAL;
+	rDeltaPressao		: REAL;
+	
+	(* ControlePID *)
+	tKP					: REAL;
+	tKI					: REAL;
+	tKD					: REAL;
+
+END_VAR]]></Declaration>
+  </GVL>
+</TcPlcObject>

@@ -1,0 +1,77 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_SimulaCilindro" Id="{889444a4-b1eb-4581-b9f6-b5a52fe8bfad}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_SimulaCilindro
+
+VAR_INPUT
+    rVazao 			 		: REAL;    (* Vazão de óleo na servoválvula [m^3/s] *)
+    rPressaoTotal    		: REAL;	   (* Pressão total do sistema [Pa] *)
+END_VAR
+
+VAR_OUTPUT
+    rFeedbackPosicao 		: REAL;   (* Posição atual do cilindro [m] *)
+    rFeedbackForca 			: REAL;    (* Força atual no cilindro [N] *)
+END_VAR
+
+VAR
+    rAreaAvanco : REAL := 0.01; (* Área do pistão no lado de avanço [m^2] - ajustar conforme necessário *)
+    rAreaRetorno : REAL := 0.005; (* Área do pistão no lado de retorno [m^2] - ajustar conforme necessário *)
+    rDeslocamentoMaximo : REAL := 0.5; (* Deslocamento máximo do cilindro [m] - ajustar conforme necessário *)
+    rK_corpo : REAL := 1000.0; (* Constante de mola do corpo do cilindro [N/m] - ajustar conforme necessário *)
+    rVolumeOleoAtualAvanco : REAL := 0.0; (* Volume de óleo atual no lado de avanço [m^3] *)
+    rVolumeOleoAtualRetorno : REAL := 0.0; (* Volume de óleo atual no lado de retorno [m^3] *)
+	rVolumeOleoDelta : REAL;    
+	tTempoCiclo : TIME;
+	rDeslocamento : REAL; (* Deslocamento do cilindro [m] *)
+    rForcaResultante : REAL; (* Força resultante no cilindro [N] *)
+    rPressaoAvanco : REAL; (* Pressão no lado de avanço [Pa] *)
+    rPressaoRetorno : REAL; (* Pressão no lado de retorno [Pa] *)
+    rDeltaP : REAL; (* Diferença de pressão entre os lados [Pa] *)
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+(* Cálculo do volume de óleo que entra/sai do cilindro *)
+rVolumeOleoDelta := rVazao * TIME_TO_REAL(tTempoCiclo); (* rTempoCiclo é o tempo de ciclo da FB da servoválvula *)
+
+(* Cálculo do novo volume de óleo em cada lado *)
+IF rVazao > 0 THEN
+    (* Vazão positiva: óleo entra no lado de retorno *)
+    rVolumeOleoAtualRetorno := rVolumeOleoAtualRetorno + rVolumeOleoDelta;
+    rVolumeOleoAtualAvanco := rVolumeOleoAtualAvanco - rVolumeOleoDelta;
+ELSE
+    (* Vazão negativa: óleo entra no lado de avanço *)
+    rVolumeOleoAtualAvanco := rVolumeOleoAtualAvanco - rVolumeOleoDelta;
+    rVolumeOleoAtualRetorno := rVolumeOleoAtualRetorno + rVolumeOleoDelta;
+END_IF;
+
+(* Cálculo do deslocamento *)
+rDeslocamento := (rVolumeOleoAtualAvanco / rAreaAvanco) - (rVolumeOleoAtualRetorno / rAreaRetorno);
+
+(* Limitação do deslocamento *)
+IF rDeslocamento > rDeslocamentoMaximo THEN
+    rDeslocamento := rDeslocamentoMaximo;
+ELSIF rDeslocamento < 0 THEN
+    rDeslocamento := 0;
+END_IF;
+
+(* Cálculo das pressões *)
+rPressaoAvanco := rPressaoTotal * (rAreaRetorno / (rAreaAvanco + rAreaRetorno));
+rPressaoRetorno := rPressaoTotal * (rAreaAvanco / (rAreaAvanco + rAreaRetorno));
+rDeltaP := rPressaoAvanco - rPressaoRetorno;
+
+(* Cálculo da força resultante *)
+rForcaResultante := rK_corpo * rDeslocamento; 
+
+(* Saídas de feedback *)
+rFeedbackPosicao := rDeslocamento;
+rFeedbackForca := rForcaResultante;
+]]></ST>
+    </Implementation>
+    <LineIds Name="FB_SimulaCilindro">
+      <LineId Id="179" Count="34" />
+      <LineId Id="154" Count="0" />
+      <LineId Id="90" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,35 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.12">
+  <POU Name="FB_SimulaServoValvula" Id="{c7be7d9e-e475-4554-a027-6ae8d916cd4f}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_SimulaServoValvula
+
+VAR_INPUT
+	
+    rSinalEntrada	: REAL;   (* Sinal de entrada de -100 a 100 *)
+	rSinalControle  : REAL;   (* Sinal de controle para a servoválvula [V] *)
+	
+END_VAR
+
+VAR_OUTPUT
+    rVazao 			: REAL;       (* Vazão calculada [m^3/s] *)
+    rVolumeEnviado 	: REAL; (* Volume enviado até a próxima execução [m^3] *)
+END_VAR
+
+VAR
+    rCv 			: REAL := 0.001; (* Coeficiente de vazão da servoválvula - ajustar conforme necessário *)
+    tTempoCiclo 	: TIME := T#10MS; (* Tempo de ciclo da FB - ajustar conforme necessário *)
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[
+(* Cálculo da vazão *)
+rVazao := rCv * rSinalEntrada;
+
+(* Cálculo do volume enviado neste ciclo *)
+rVolumeEnviado := rVazao * TIME_TO_REAL(tTempoCiclo);]]></ST>
+    </Implementation>
+    <LineIds Name="FB_SimulaServoValvula">
+      <LineId Id="37" Count="4" />
+      <LineId Id="9" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>
